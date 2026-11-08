@@ -1,0 +1,85 @@
+###############################################################################
+# VM CONSUMER FILE — copy to terraform.tfvars and edit only VM requirements.
+# The environment administrator prepares environment.auto.tfvars once.
+# Do not put vCenter inventory names or credentials in this file.
+###############################################################################
+
+virtual_machines = {
+  # Ubuntu 24.04 application server.
+  "web-01" = {
+    # Choose an OS alias, not the actual vCenter template name.
+    os = "ubuntu-2404"
+
+    name     = "web-01"
+    hostname = "web-01"
+    domain   = "example.test"
+
+    # Static IPv4 guest networking.
+    ip_address    = "192.0.2.11"
+    prefix_length = 24
+    gateway       = "192.0.2.1"
+    dns_servers   = ["192.0.2.53"]
+    dns_suffixes  = ["example.test"]
+
+    # Compute sizing.
+    cpu                    = 2
+    memory_mb              = 4096
+    cpu_hot_add_enabled    = false
+    memory_hot_add_enabled = false
+    # Omit memory_limit_mb to explicitly set vSphere Memory Limit = memory_mb.
+    # If Memory Hot Add is planned, set this to the intended future ceiling and
+    # verify the selected guest OS/template supports the operation.
+    # memory_limit_mb = 8192
+
+    # Omit/null to inherit the template OS disk size; only expansion is supported.
+    os_disk_size_gb = null
+
+    # No additional data disks for this VM.
+    data_disks = {}
+  }
+
+  # Debian 13 database server with independently managed data disks.
+  "db-01" = {
+    os       = "debian-13"
+    name     = "db-01"
+
+    # Example: place this VM on a host in another cluster using its paired local datastore.
+    placement_profile = "database"
+    hostname = "db-01"
+    domain   = "example.test"
+
+    ip_address    = "192.0.2.21"
+    prefix_length = 24
+    gateway       = "192.0.2.1"
+    dns_servers   = ["192.0.2.53"]
+    dns_suffixes  = ["example.test"]
+
+    cpu       = 4
+    memory_mb = 8192
+    # Defaults to 8192 MB when omitted.
+    # memory_limit_mb = 8192
+
+    # Increase the OS VMDK to 100 GiB; Ansible handles guest filesystem expansion.
+    os_disk_size_gb = 100
+
+    # Named disks with explicit SCSI unit numbers keep remaining disks stable
+    # when another disk is removed from this map. Unit 7 is reserved by SCSI.
+    data_disks = {
+      database = {
+        unit_number      = 1
+        size_gb          = 200
+        thin_provisioned = true
+        eagerly_scrub    = false
+        keep_on_remove   = false
+      }
+
+      logs = {
+        unit_number      = 2
+        size_gb          = 50
+        thin_provisioned = true
+        eagerly_scrub    = false
+        keep_on_remove   = false
+      }
+    }
+  }
+}

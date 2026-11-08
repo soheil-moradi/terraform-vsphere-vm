@@ -1,0 +1,39 @@
+# Private environment working directories must stay outside this public repository.
+/environments/
+/company-*/
+
+# Terraform local data, state, plans, and crash logs.
+**/.terraform/**
+*.tfstate
+*.tfstate.*
+*.tfstate.backup
+*.tfplan
+*.plan
+crash.log
+crash.*.log
+*.log
+
+# Local variable files and secrets. Example files remain trackable.
+*.tfvars
+*.tfvars.json
+*.auto.tfvars
+*.auto.tfvars.json
+!*.tfvars.example
+.env
+.env.*
+!.env.example
+
+# Terraform local overrides.
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Editor and operating-system files.
+.DS_Store
+__pycache__/
+*.py[cod]
+*.swp
+*.swo
+.idea/
+.vscode/

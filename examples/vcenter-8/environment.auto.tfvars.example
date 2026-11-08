@@ -1,0 +1,56 @@
+###############################################################################
+# ENVIRONMENT ADMINISTRATOR FILE — configure once per vCenter environment.
+# Copy this file to environment.auto.tfvars and fill in real inventory names.
+# Keep environment.auto.tfvars private and outside the public Git repository.
+###############################################################################
+
+# Provider TLS and API behavior.
+allow_unverified_ssl = false
+api_timeout          = 10
+
+infrastructure = {
+  # Every VM uses this profile unless its VM definition selects another one.
+  # Use a logical alias here; consumers do not need the real vCenter names.
+  default_placement_profile = "general"
+
+  # Each profile is one valid compute + storage + network placement tuple.
+  # For local datastores, always pin the VM to the ESXi host that owns the datastore.
+  # Add one entry per eligible ESXi host, even when several hosts share a cluster.
+  placement_profiles = {
+    general = {
+      datacenter = "EXAMPLE-DATACENTER"
+      cluster    = "EXAMPLE-CLUSTER-A"
+      host       = "esxi01.example.internal"
+      datastore  = "LOCAL-DATASTORE-ESXI01"
+      # Enter the exact network display name; type and object ID are discovered automatically.
+      port_group = "EXAMPLE-PORTGROUP-A"
+      folder     = null
+    }
+
+    general_alt = {
+      datacenter = "EXAMPLE-DATACENTER"
+      cluster    = "EXAMPLE-CLUSTER-A"
+      host       = "esxi02.example.internal"
+      datastore  = "LOCAL-DATASTORE-ESXI02"
+      # Enter the exact network display name; type and object ID are discovered automatically.
+      port_group = "EXAMPLE-PORTGROUP-A"
+      folder     = null
+    }
+
+    database = {
+      datacenter = "EXAMPLE-DATACENTER"
+      cluster    = "EXAMPLE-CLUSTER-B"
+      host       = "esxi03.example.internal"
+      datastore  = "LOCAL-DATASTORE-ESXI03"
+      port_group = "EXAMPLE-PORTGROUP-B"
+      folder     = "Workloads/Cluster-B"
+    }
+  }
+
+  # Logical OS aliases are stable for consumers. The administrator maps them
+  # to the actual template names available in this vCenter/datacenter.
+  templates = {
+    "ubuntu-2404" = "EXAMPLE-UBUNTU-2404-TEMPLATE"
+    "debian-13"   = "EXAMPLE-DEBIAN-13-TEMPLATE"
+  }
+}
