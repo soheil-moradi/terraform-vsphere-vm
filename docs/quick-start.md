@@ -147,6 +147,8 @@ Credentials are exported only in the subshell. Both clients use the effective Te
 
 For an existing or remote-backend deployment, initialize only with the intended approved backend and state; do not migrate it as part of this guide.
 
+If provider registry access requires an approved proxy, follow [provider initialization through SOCKS5](troubleshooting.md#registry-access-through-an-approved-socks5-proxy) instead: initialize separately without vCenter credentials, then load runtime credentials and run validate/plan using the approved internal network route. Do not leave the download proxy enabled for vCenter traffic.
+
 ## 7. Apply only after explicit approval
 
 This is the live provisioning step for an authorized operator, not part of automated tests. Keep the same directory, source revision and connection target. If any input or target changes, generate and review a new plan.

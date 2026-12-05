@@ -6,6 +6,68 @@ If `terraform init` cannot reach the registry, check DNS, proxy, firewall, and
 the provider cache on the runner. Do not fabricate lock-file checksums. Retry
 with the same pinned versions after restoring registry access.
 
+
+### Registry access through an approved SOCKS5 proxy
+
+If initialization reports `Invalid provider registry host` for
+`registry.terraform.io`, the registry discovery response may be blocked or
+modified by the network. This happens before vCenter provisioning; it does
+not by itself indicate a provider or VM configuration error.
+
+On a Bash/Linux runner with an approved SOCKS5 proxy, replace the example
+hostname and port below with your own proxy address. These are placeholders,
+not project defaults. First check discovery:
+
+```bash
+curl -fsSL \
+  --proxy socks5h://proxy.example.com:1080 \
+  --noproxy "" \
+  --max-time 30 \
+  https://registry.terraform.io/.well-known/terraform.json
+```
+
+Expect valid JSON containing a `providers.v1` service entry, not an HTML
+block page, login page, or proxy error. The `socks5h` scheme lets the proxy
+resolve destination names. A working discovery endpoint alone does not
+guarantee access to provider release downloads.
+
+For a new **local-state** deployment, run initialization in a temporary
+subshell so the proxy settings are not left exported:
+
+```bash
+(
+  export HTTP_PROXY="socks5h://proxy.example.com:1080"
+  export HTTPS_PROXY="$HTTP_PROXY"
+  export http_proxy="$HTTP_PROXY"
+  export https_proxy="$HTTPS_PROXY"
+  unset NO_PROXY no_proxy
+  terraform init -input=false -lockfile=readonly
+)
+```
+
+Do not load vCenter credentials for this provider-installation step. Keep
+the pinned provider versions and lock file; do not disable registry TLS
+verification or use untrusted provider binaries to work around network errors.
+Use only a network path approved by your organization.
+
+After initialization, load your private vCenter credentials and run
+`terraform validate` and `terraform plan` as in [Quick Start](quick-start.md).
+The temporary proxy exports above will not carry over into those commands.
+If your parent shell already has proxy settings, ensure the internal vCenter
+hostname/IP is excluded with the appropriate `NO_PROXY` and `no_proxy`
+settings, or use an approved direct connection. For existing deployments
+with remote state, preserve the approved backend configuration and its
+network route; do not blindly proxy backend traffic.
+
+If initialization still fails, check proxy connectivity, DNS, registry TLS
+trust, access to provider release hosts, and any approved Terraform CLI
+provider mirror configuration. An approved provider mirror is an alternative
+for restricted environments; see [Terraform CLI configuration](https://developer.hashicorp.com/terraform/cli/config/config-file).
+No system-wide proxy, firewall, certificate, or Terraform CLI configuration
+changes are required by this example.
+
+See also [Terraform service discovery](https://developer.hashicorp.com/terraform/internals/remote-service-discovery).
+
 ## Network resolver failures
 
 - **Missing runtime credentials:** export `TF_VAR_vsphere_user`,
