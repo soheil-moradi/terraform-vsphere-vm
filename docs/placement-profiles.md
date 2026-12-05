@@ -11,7 +11,6 @@ Each profile therefore groups:
 - ESXi host
 - Local datastore paired with that host
 - Network/port-group name (type auto-discovered by default)
-- Optional network inventory path or ambiguity selectors
 - Optional VM folder
 
 The administrator owns the mapping. A VM consumer chooses a logical profile alias, or omits it to use the configured default.
@@ -33,7 +32,7 @@ DC01
 1. Every profile requires a host; this implementation is intentionally host-pinned for local storage.
 2. Terraform resolves the cluster and host independently.
 3. A lifecycle precondition compares their root resource pool IDs. A host that is not a member of the configured cluster fails planning.
-4. Terraform resolves the datastore in the profile's datacenter. Network lookup auto-discovers Standard, Distributed, and Opaque network objects by name; optional type, DVS UUID, or absolute-path selectors are available only for ambiguous/scoped cases.
+4. Terraform resolves the datastore in the profile's datacenter. Network lookup auto-discovers Standard, Distributed, and Opaque network objects by name. Duplicate exact names in the Datacenter fail safely.
 5. The VM resource uses the selected cluster's root resource pool, the selected host ID, and the selected datastore ID together.
 6. The profile is selected as one key, preventing VM consumers from independently overriding cluster/host/datastore/network.
 
@@ -51,4 +50,4 @@ The default profile is not a load-balancing algorithm. It is a deterministic def
 
 ## Network portability
 
-Do not require consumers to know whether a port group is backed by a Standard vSwitch, a vSphere Distributed Switch, or an Opaque/NSX network. The default data-source lookup omits `filter.network_type`, allowing the provider to discover any supported network type. Use `network_type`, `distributed_virtual_switch_uuid`, or an absolute `network_path` only when a name collision or inventory-scope issue makes automatic name lookup ambiguous. Standard port groups can be host-specific; for such cases, the administrator may provide a per-profile absolute network inventory path.
+Do not require consumers to know whether a port group is backed by a Standard vSwitch, a vSphere Distributed Switch, or an Opaque/NSX network. The Python REST resolver lists networks in the selected Datacenter and matches the exact decoded display name. The current schema has no network_type, distributed_virtual_switch_uuid or network_path selector. Duplicate exact names fail; the administrator must resolve ambiguity through an approved inventory decision. Standard port groups can be host-specific, and host-to-network accessibility must be checked separately.

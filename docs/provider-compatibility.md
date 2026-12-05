@@ -29,7 +29,7 @@ Terraform configuration cannot reliably introspect the selected provider binary 
 
 ## Lock files
 
-Each root example has an independent provider lock file. The vCenter 8 lock file is included because it was generated for provider `2.17.1` in the supplied project. Generate the vCenter 7 lock file locally after initialization:
+Each root example has an independent provider lock file. Both root lock files are included and pin the corresponding provider. For maintainers only, if additional platform checksums are needed, regenerate the relevant lock file deliberately; example for vCenter 7:
 
 ```bash
 cd examples/vcenter-7

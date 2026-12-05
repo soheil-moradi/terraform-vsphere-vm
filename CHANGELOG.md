@@ -1,5 +1,15 @@
 ## Unreleased
 
+### Phase 1 — Easier Terraform onboarding
+
+- Add private local `.env` connection templates for both vCenter profiles; preserve sensitive/ephemeral runtime credentials.
+- Forward the effective root TLS policy to the external resolver; verification remains enabled by default, explicit bypass affects both clients, and malformed resolver flags fail before connecting.
+- Remove the duplicate TLS assignment from new environment examples. Existing private roots must pass `allow_unverified_ssl` into the module; remove legacy tfvars overrides only if `.env` should control TLS.
+- Add regression tests, Quick Start, role-based documentation and the future platform roadmap. No changes to provider pins, VM resource identities, backend configuration or workload schema.
+
+- Document approved SOCKS5 registry initialization and all three data disk provisioning combinations in the storage guide, configuration reference and both example roots.
+- Record operator-confirmed Phase 1 live creation and no-change follow-up plan in [the acceptance record](docs/phase-1-acceptance.md).
+
 ## R10 - CPU and Memory Hot Add coverage
 
 - Preserve the existing `cpu_hot_add_enabled` and `memory_hot_add_enabled`

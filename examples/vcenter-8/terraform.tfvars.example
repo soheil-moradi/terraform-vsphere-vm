@@ -64,6 +64,19 @@ virtual_machines = {
 
     # Named disks with explicit SCSI unit numbers keep remaining disks stable
     # when another disk is removed from this map. Unit 7 is reserved by SCSI.
+    #
+    # Choose one provisioning pair per new data disk:
+    # Thin Provision (default):
+    #   thin_provisioned = true
+    #   eagerly_scrub    = false
+    # Thick Provision Lazy Zeroed:
+    #   thin_provisioned = false
+    #   eagerly_scrub    = false
+    # Thick Provision Eager Zeroed:
+    #   thin_provisioned = false
+    #   eagerly_scrub    = true
+    # Both true is invalid. The OS disk inherits its template's flags.
+    # The active example values below remain unchanged (Thin).
     data_disks = {
       database = {
         unit_number      = 1

@@ -85,6 +85,7 @@ data "vsphere_datastore" "this" {
 # Pass the logical Datacenter name, not a user-supplied MOID. The resolver discovers
 # the API Datacenter identifier itself. Credentials remain in TF_VAR_* environment
 # variables and are never included in this external data-source query or its result.
+# The effective, non-secret root TLS policy is forwarded explicitly.
 data "external" "network" {
   for_each = local.used_placement_profiles
 
@@ -94,8 +95,9 @@ data "external" "network" {
   ]
 
   query = {
-    network_name    = each.value.port_group
-    datacenter_name = each.value.datacenter
+    network_name         = each.value.port_group
+    datacenter_name      = each.value.datacenter
+    allow_unverified_ssl = tostring(var.allow_unverified_ssl)
   }
 }
 

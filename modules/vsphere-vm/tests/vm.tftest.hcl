@@ -1154,7 +1154,7 @@ run "passes_slash_space_and_parentheses_in_exact_network_name" {
   }
 }
 
-run "passes_only_name_and_datacenter_to_network_resolver" {
+run "passes_only_non_secret_inputs_to_network_resolver" {
   command = plan
 
   assert {
@@ -1162,9 +1162,23 @@ run "passes_only_name_and_datacenter_to_network_resolver" {
       contains(keys(data.external.network["cluster_a_esxi01"].query), "network_name") &&
       contains(keys(data.external.network["cluster_a_esxi01"].query), "datacenter_name") &&
       !contains(keys(data.external.network["cluster_a_esxi01"].query), "datacenter_id") &&
-      length(keys(data.external.network["cluster_a_esxi01"].query)) == 2
+      data.external.network["cluster_a_esxi01"].query["allow_unverified_ssl"] == "false" &&
+      length(keys(data.external.network["cluster_a_esxi01"].query)) == 3
     )
-    error_message = "The resolver must receive only the exact network name and logical Datacenter name; it must discover the Datacenter ID itself and must not receive credentials or network type."
+    error_message = "The resolver must receive only the network name, Datacenter name and default-false TLS policy, never credentials or network type."
+  }
+}
+
+run "forwards_explicit_tls_bypass_to_network_resolver" {
+  command = plan
+
+  variables {
+    allow_unverified_ssl = true
+  }
+
+  assert {
+    condition     = data.external.network["cluster_a_esxi01"].query["allow_unverified_ssl"] == "true"
+    error_message = "The network resolver must receive the explicitly enabled TLS bypass policy."
   }
 }
 

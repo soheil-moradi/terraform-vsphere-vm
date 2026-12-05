@@ -1,7 +1,8 @@
 ###############################################################################
 # vCenter connection credentials
 #
-# Supply credentials at runtime through TF_VAR_* or an approved secret manager.
+# Supply credentials at runtime through TF_VAR_* (optionally from a private .env)
+# or an approved secret manager.
 # Never place credentials in either environment.auto.tfvars or terraform.tfvars.
 ###############################################################################
 
@@ -34,7 +35,7 @@ variable "vsphere_server" {
 ###############################################################################
 
 variable "allow_unverified_ssl" {
-  description = "Disable TLS certificate validation. Keep false and trust the vCenter CA certificate."
+  description = "Disable TLS certificate validation for the provider and network resolver. Keep false and trust the vCenter CA certificate."
   type        = bool
   default     = false
 }

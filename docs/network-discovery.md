@@ -24,13 +24,13 @@ The module resolves the network through the vCenter Automation REST API:
 
 1. Terraform resolves the selected Datacenter using the vSphere provider.
 2. The module's internal Python helper creates a short-lived vCenter API session using the same runtime credentials already supplied to Terraform.
-3. It calls `GET /api/vcenter/network` with the exact `names` and `datacenters` filters.
+3. It resolves the Datacenter API ID by logical name, then calls `GET /api/vcenter/network` with only the `datacenters` filter. Network names are decoded and matched exactly in Python.
 4. The API returns the Network identifier, display name, and type for visible objects.
 5. The helper passes only the selected network identifier, name, and discovered type back to Terraform.
 6. The VM NIC uses the returned Network identifier.
 7. The helper deletes its API session in a `finally` block.
 
-Because the network name is sent as a URL query parameter, spaces, parentheses, slashes (including CIDR suffixes), and other reserved characters are encoded as data. They are not interpreted as vSphere inventory path separators.
+Network names are not sent as a server-side names filter. VMware inventory escapes such as %2f are decoded once and names are compared exactly after Unicode normalization; slashes are not interpreted as inventory path separators.
 
 The REST API returns Standard Port Groups (`STANDARD_PORTGROUP`), Distributed Port Groups (`DISTRIBUTED_PORTGROUP`), and Opaque/NSX networks (`OPAQUE_NETWORK`). The module maps these values internally to the provider-style type names. No network-type setting is required from the user.
 
@@ -44,8 +44,8 @@ The resolver scopes each lookup to the selected Datacenter and requires exactly 
 - Python 3 available on the Terraform runner; the helper uses only the Python standard library.
 - The official `hashicorp/external` Terraform provider is pinned by the module.
 - The same runtime environment variables used by the vSphere provider must be present: `TF_VAR_vsphere_user`, `TF_VAR_vsphere_password`, and `TF_VAR_vsphere_server`.
-- Credentials are not sent in the external data-source query and are not returned in its result. Only network metadata is stored in Terraform state.
-- TLS certificate validation is always enabled for the REST helper. Trust the vCenter CA in the operating system trust store or set `SSL_CERT_FILE`; the helper does not silently disable TLS validation.
+- Credentials are not sent in the external data-source query and are not returned in its result. Only non-secret query/result metadata (including the TLS flag) is passed through the external data source.
+- TLS certificate validation is enabled by default. The root forwards the effective Terraform allow_unverified_ssl value as a non-secret string in the query. Only explicit true disables peer verification; invalid flags fail closed and omitted flags default to false. Prefer trusting the vCenter CA in the OS trust store or set SSL_CERT_FILE for Python. Bypass risks MITM exposure. See [security and state](security-and-state.md).
 - The resolver creates and deletes a short-lived API session for each selected placement profile.
 
 ## Troubleshooting

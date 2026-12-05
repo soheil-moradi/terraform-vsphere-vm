@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Resolve an exact vCenter network display name to its Managed Object ID.
 
-Terraform's external data source sends only network_name and datacenter_name on stdin.
+Terraform's external data source sends network_name, datacenter_name and the
+non-secret effective allow_unverified_ssl policy on stdin.
 The resolver discovers the Datacenter identifier from the Datacenter's logical name,
 then lists networks in that Datacenter and compares names locally.
 
@@ -375,6 +376,27 @@ def close_session(
         pass
 
 
+def build_ssl_context(query: dict[str, Any]) -> ssl.SSLContext:
+    """Use the effective Terraform TLS policy; fail closed on invalid input."""
+    flag = query.get("allow_unverified_ssl", "false")
+    if flag == "false":
+        return ssl.create_default_context()
+    if flag == "true":
+        # Explicit opt-in only; HTTPS encryption without peer authentication
+        # does not protect credentials against a man-in-the-middle.
+        return _unverified_context()
+    raise ResolverError(
+        "allow_unverified_ssl must be the string 'true' or 'false'."
+    )
+
+
+def _unverified_context() -> ssl.SSLContext:
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+    context.check_hostname = False
+    context.verify_mode = ssl.CERT_NONE
+    return context
+
+
 def resolve(
     query: dict[str, Any],
     environ: dict[str, str] | None = None,
@@ -398,9 +420,9 @@ def resolve(
         )
 
     base_url = normalize_server(server)
-    # Always validate TLS certificates. Install/trust the vCenter CA in the OS
-    # trust store or set SSL_CERT_FILE; never silently disable TLS verification.
-    context = ssl.create_default_context()
+    # Default to verification; only the effective Terraform query flag can opt out.
+    # Do not read a separate environment flag, which could conflict with tfvars.
+    context = build_ssl_context(query)
     session_id = ""
 
     try:

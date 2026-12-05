@@ -7,19 +7,19 @@ No separate inventory export is required for normal provisioning.
 
 | File | Owner | Purpose |
 |---|---|---|
+| `.env` (optional) | Authorized operator | Runtime connection and TLS settings; plaintext, private |
 | `environment.auto.tfvars` | Infrastructure administrator | Datacenter/cluster/host/local-datastore/network tuples, default placement profile, OS template catalog |
 | `terraform.tfvars` | VM consumer | VM name, OS alias, CPU, RAM, static IP, OS disk, data disks, optional logical placement-profile alias |
 | `variables.tf` / `main.tf` | Project maintainers | Schema, targeted discovery, validation, and VM provisioning |
 
-Keep both real `.tfvars` files outside the public repository. The repository contains only generic `.example` files.
+Keep the real `.env` and both `.tfvars` files outside the public repository. The repository contains only generic `.example` files.
 
 ## Environment administrator configuration
 
 Each placement profile is an atomic tuple. For this deployment topology, one profile represents one ESXi host and the local datastore that belongs to that host. The profile also defines the cluster, datacenter, and port group to use.
 
 ```hcl
-allow_unverified_ssl = false
-api_timeout          = 10
+api_timeout = 10
 
 infrastructure = {
   default_placement_profile = "general"
@@ -140,12 +140,13 @@ Keep actual environment and workload files outside the public source repository.
         ├── main.tf
         ├── providers.tf
         ├── variables.tf
+        ├── .env
         ├── environment.auto.tfvars
         ├── terraform.tfvars
         └── .terraform.lock.hcl
 ```
 
-Adjust the module source path in the private root to point to the public repository's `modules/vsphere-vm` directory. Never copy real inventory values back into public example files.
+Adjust the module source path in the private root to point to the public repository's `modules/vsphere-vm` directory. For the nested layout above use `../../terraform-vsphere-vm/modules/vsphere-vm`; for the sibling layout in [Quick Start](quick-start.md) use `../terraform-vsphere-vm/modules/vsphere-vm`. Load the optional private .env in a subshell or export runtime credentials directly. Remove legacy TLS tfvars assignments only if .env should control that flag. Never copy real inventory values back into public example files.
 
 ## Memory allocation behavior
 
@@ -155,8 +156,8 @@ A Memory Limit is a ceiling on host physical memory allocation; it is not a rese
 
 ## Network discovery behavior
 
-The user-facing input is only `port_group`, containing the exact network display name. The module resolves that name through the vCenter Automation REST API using both the exact `names` filter and the selected Datacenter ID. The API returns the network Managed Object ID and type; Terraform passes the ID to the VM NIC.
+The user-facing input is only `port_group`, containing the exact network display name. The module resolves that name through the vCenter Automation REST API using the selected Datacenter ID as the network-list filter, then decoding VMware inventory escaping and matching the exact name locally. The API returns the network Managed Object ID and type; Terraform passes the ID to the VM NIC.
 
-This avoids the upstream govmomi Finder behavior that interprets a slash in a lookup string as an inventory-path separator. Names containing spaces, parentheses, slashes, and CIDR suffixes are URL-encoded as query data and resolved without manual MOIDs or paths.
+This avoids the upstream govmomi Finder behavior that interprets a slash in a lookup string as an inventory-path separator. Names containing spaces, parentheses, slashes, and CIDR suffixes are compared locally after decoding inventory-name escapes, without manual MOIDs or paths.
 
 The resolver automatically supports Standard Port Groups, Distributed Port Groups, and Opaque/NSX networks. Users do not specify a network type. If multiple visible objects have the same exact name inside the selected Datacenter, the resolver fails safely and lists the candidates rather than choosing an arbitrary object. See [Automatic network discovery](network-discovery.md) for API, runtime, and security details.
