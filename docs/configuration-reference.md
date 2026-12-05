@@ -44,7 +44,16 @@ infrastructure.default_placement_profile must name a defined profile. infrastruc
 | os_disk_size_gb | null | Inherit template; only grow |
 | data_disks | {} | Named map, stable SCSI unit |
 
-Data disk fields: required unit_number (1–6 or 8–15, unique per VM), size_gb (positive integer), thin_provisioned (true), eagerly_scrub (false), keep_on_remove (false). Thin and eager scrub cannot both be true. See [storage](storage.md).
+Data disk fields: required unit_number (1–6 or 8–15, unique per VM), size_gb (positive integer), thin_provisioned (true), eagerly_scrub (false), keep_on_remove (false). Thin and eager scrub cannot both be true.
+
+| Provisioning type | `thin_provisioned` | `eagerly_scrub` |
+| --- | --- | --- |
+| Thin Provision (default) | `true` | `false` |
+| Thick Provision Lazy Zeroed | `false` | `false` |
+| Thick Provision Eager Zeroed | `false` | `true` |
+| Invalid (rejected by module validation) | `true` | `true` |
+
+The OS disk inherits its template's flags. See [storage and provisioning examples](storage.md#disk-provisioning-types) for lifecycle precautions.
 
 The child module's provider_supports_automatic_cpu_topology is a root capability flag, not a consumer setting. The root also forwards allow_unverified_ssl to the child (default false). Resource addresses and workload schema are unchanged by Phase 1.
 

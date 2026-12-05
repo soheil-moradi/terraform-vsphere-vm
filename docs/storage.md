@@ -25,21 +25,45 @@ This setting controls the virtual disk (VMDK) capacity only. It does not expand 
 
 The module supports up to 14 additional data disks on the first SCSI controller. Explicit unit numbers and stable map keys prevent list-position changes from automatically renumbering other data disks when one entry is removed. Do not change a disk's `unit_number` casually after deployment; treat it as part of that disk's identity. Additional SCSI controller management is not part of this release.
 
-Example:
+### Disk provisioning types
+
+Choose the provisioning flags independently for each new data disk.
+
+| Provisioning type | `thin_provisioned` | `eagerly_scrub` |
+| --- | --- | --- |
+| Thin Provision (default) | `true` | `false` |
+| Thick Provision Lazy Zeroed | `false` | `false` |
+| Thick Provision Eager Zeroed | `false` | `true` |
+| Invalid (rejected by module validation) | `true` | `true` |
+
+On a datastore supporting these formats, Thin allocates backing space as data is written; Thick Lazy Zeroed allocates capacity at creation and zeroes blocks on first write; Thick Eager Zeroed allocates and zeroes blocks at creation. Actual allocation and feature availability depend on storage capabilities and policy. Verify available capacity, particularly for thick disks.
+
+Example: add three data disks to a VM in `terraform.tfvars`:
 
 ```hcl
 data_disks = {
-  app_data = {
-    unit_number = 1
-    size_gb     = 200
+  database = {
+    unit_number      = 1
+    size_gb          = 200
+    thin_provisioned = false
+    eagerly_scrub    = false
   }
   logs = {
-    unit_number = 2
-    size_gb     = 50
+    unit_number      = 2
+    size_gb          = 50
+    thin_provisioned = true
+    eagerly_scrub    = false
+  }
+  application = {
+    unit_number      = 3
+    size_gb          = 150
     thin_provisioned = false
+    eagerly_scrub    = true
   }
 }
 ```
+
+The second VM disk (SCSI unit 1) is Thick Lazy Zeroed; the third is Thin; the fourth is Thick Eager Zeroed. The OS disk (unit 0) inherits the template's provisioning flags. Omitting both flags selects Thin. These examples describe new disk creation, not safe in-place conversion. Review the plan and verify provider/datastore behavior before approving changes to existing disks; do not assume a provisioning-type change is non-destructive.
 
 ### Migration from the previous list format
 

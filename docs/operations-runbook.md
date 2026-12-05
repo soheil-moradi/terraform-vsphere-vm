@@ -54,4 +54,6 @@ Review a fresh plan for every change. Keep VM map keys and disk unit numbers sta
 
 ## Lab acceptance
 
+See the [Phase 1 acceptance record](phase-1-acceptance.md) for the operator-reported live test and its limits.
+
 With separate authorization, verify create, update and destroy in disposable vCenter 7 and 8 environments, including OS disk growth, data disks, guest customization and compatible Hot Add. Verify trusted TLS and optionally approved bypass. The [developer guide](developer-guide.md) covers offline mocked checks.
