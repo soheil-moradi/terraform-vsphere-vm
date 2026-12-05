@@ -4,9 +4,8 @@
 # Keep environment.auto.tfvars private and outside the public Git repository.
 ###############################################################################
 
-# Provider TLS and API behavior.
-allow_unverified_ssl = false
-api_timeout          = 10
+# Provider API behavior. Connection and TLS settings are in .env.example.
+api_timeout = 10
 
 infrastructure = {
   # Every VM uses this profile unless its VM definition selects another one.

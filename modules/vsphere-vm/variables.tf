@@ -47,6 +47,13 @@ variable "infrastructure" {
   }
 }
 
+variable "allow_unverified_ssl" {
+  description = "Disable TLS certificate verification in the external network resolver. Pass the same effective value used in the root vSphere provider."
+  type        = bool
+  default     = false
+  nullable    = false
+}
+
 variable "provider_supports_automatic_cpu_topology" {
   description = <<-EOT
     Set true only when the selected vSphere provider and target vCenter API support

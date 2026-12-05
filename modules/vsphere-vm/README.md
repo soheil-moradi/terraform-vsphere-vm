@@ -19,6 +19,7 @@ atomic placement profile per VM.
   static IPv4 settings, optional OS disk growth, named data disks, and Hot Add flags.
 - `clone_timeout`, `customization_timeout`, and `wait_for_guest_net_timeout`:
   operation waiters.
+- `allow_unverified_ssl`: optional, default false; pass the same effective TLS policy as the root provider. Credentials remain runtime environment variables.
 - `provider_supports_automatic_cpu_topology`: capability declared by the root
   profile rather than inferred from the provider binary.
 
