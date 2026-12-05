@@ -19,7 +19,7 @@ Both example profiles declare `vsphere_user`, `vsphere_password`, and `vsphere_s
 
 Terraform supports ephemeral variables in provider configuration starting with Terraform 1.10. The project currently requires Terraform 1.16.7 or later, so the feature is available in the supported CLI range.
 
-Supply values at runtime using `TF_VAR_vsphere_user`, `TF_VAR_vsphere_password`, and `TF_VAR_vsphere_server`, or retrieve them from an approved secret manager. For local interactive use, prompt in a subshell and avoid command-line `-var` arguments, shell history, shell profiles, plaintext files, and shell tracing.
+Supply values at runtime using `TF_VAR_vsphere_user`, `TF_VAR_vsphere_password`, and `TF_VAR_vsphere_server`, or retrieve them from an approved secret manager. For production prefer a secret manager or interactive prompt. For trusted local use, the optional private .env file is plaintext and must be mode 0600 in a private directory. Load it only as trusted Bash syntax in a subshell using the [Quick Start](quick-start.md). Never commit it, source an untrusted file, use command-line `-var` credentials, shell history, shell profiles or shell tracing. Do not override connection credentials in tfvars because the resolver reads them from the process environment.
 
 Example:
 
@@ -51,7 +51,7 @@ Ephemeral provider credentials do not make the entire Terraform state or plan no
 
 ## TLS
 
-TLS certificate validation is enabled by default. Trust the vCenter CA certificate instead of setting `allow_unverified_ssl = true` in normal use.
+TLS certificate validation is enabled by default in both the vSphere provider and REST resolver. Trust the vCenter CA certificate on the runner; Python can also use SSL_CERT_FILE. Explicit allow_unverified_ssl=true disables peer authentication in both clients and may expose credentials/API traffic to a man-in-the-middle. Use only in an authorized environment. The effective root Terraform boolean is forwarded as a non-secret string in the external query; Python does not independently read the environment flag. Existing .auto.tfvars and CLI overrides take precedence over TF_VAR_allow_unverified_ssl. Remove legacy TLS assignments only if .env should own the setting. Old private root module blocks must forward the variable; see [upgrade instructions](quick-start.md#existing-deployments). Re-plan after TLS or target changes; saved plans retain the non-ephemeral TLS setting. No automatic CA or OS security changes are performed.
 
 ## CI/CD
 

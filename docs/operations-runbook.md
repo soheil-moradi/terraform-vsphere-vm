@@ -1,79 +1,57 @@
 # Operations runbook
 
-This runbook describes the manual workflow for using the public examples with a
-private environment profile. It deliberately contains no company inventory,
-credentials, state, or backend configuration.
+Use the [Quick Start](quick-start.md) for a new private deployment and its [upgrade section](quick-start.md#existing-deployments) for existing state. Never overwrite an existing private root or initialize new state for already-managed machines.
 
-## 1. Prepare a private working directory
+## Preflight
 
-Copy one example profile to a private directory outside this public repository.
-Keep `environment.auto.tfvars` administrator-owned and `terraform.tfvars`
-consumer-owned. Edit only the private copies.
+- Select the intended provider profile, reviewed module revision and backend/state.
+- Verify powered-off template contract, guest customization, VMware Tools and ESXi hardware compatibility.
+- Verify placement, host/datastore/network accessibility, capacity and approved unique IPs.
+- Use protected runtime credentials or load a trusted private mode-0600 .env in a subshell. TLS verification defaults to enabled.
+- Back up existing state securely. Review lock-file changes; do not migrate backend or state without separate approval.
 
-```bash
-cp -a examples/vcenter-8 ~/terraform-vsphere-vm-environments/lab-vcenter-8
-cd ~/terraform-vsphere-vm-environments/lab-vcenter-8
-cp environment.auto.tfvars.example environment.auto.tfvars
-cp terraform.tfvars.example terraform.tfvars
-```
+## Plan and review
 
-Never commit the private directory, its state, a saved plan, or real inventory
-values to this repository.
-
-## 2. Preflight checklist
-
-- Select the correct root profile for the target provider and vCenter generation.
-- Confirm the source template is off, has one OS disk at SCSI unit 0, and has one NIC.
-- Confirm the template has VMware Tools or `open-vm-tools` working.
-- Confirm every placement profile's host, cluster, datastore, and network tuple in vCenter.
-- Confirm the selected template hardware version is supported by every eligible ESXi host.
-- Decide whether the state is local lab state or a secured remote backend.
-- Export runtime credentials only for the command that needs them.
-
-## 3. Initialize and validate
+For a new local lab, follow Quick Start initialization. For existing deployments use the approved backend and state. In the private working directory:
 
 ```bash
-terraform fmt -recursive
-terraform init -backend=false -input=false
-terraform validate -no-color
-terraform test -no-color
+(
+  set -e
+  set +x
+  umask 077
+  set -a
+  . ./.env
+  set +a
+  terraform validate -no-color
+  terraform plan -input=false -out=review.tfplan
+  terraform show -no-color review.tfplan
+)
 ```
 
-Use `terraform providers lock` when a lock file needs additional platforms. Keep
-the generated lock file under version control in the public repository.
+Review names, placement, templates, network IDs, disk sizes, Hot Add flags, destroy and replacement actions. Stop on unexpected effects. A plan is not approval. Protect state and plan files; do not publish logs/output containing internal data.
 
-## 4. Plan and review
+## Apply and verify (authorized operator only)
+
+Use the same reviewed plan, private directory, module revision and connection target. Reload runtime credentials for the separate process. Re-plan if any configuration or target changes.
 
 ```bash
-terraform plan -input=false -out=review.tfplan
-terraform show -no-color review.tfplan
+(
+  set -e
+  set +x
+  umask 077
+  set -a
+  . ./.env
+  set +a
+  terraform apply review.tfplan
+)
 ```
 
-Review resource names, placement, template selection, network IDs, disk sizes,
-Hot Add flags, and any destroy or replacement action. A plan is not approval;
-the operator must explicitly approve the reviewed plan.
+Verify actual VM placement, CPU/RAM, NIC, guest IP, hostname, DNS and disks. VMware Tools reporting alone does not establish complete guest acceptance.
 
-## 5. Apply and verify
+## Change, destroy and recovery
 
-```bash
-terraform apply review.tfplan
-terraform output -json
-```
+Review a fresh plan for every change. Keep VM map keys and disk unit numbers stable. Do not shrink disks; use Ansible for guest filesystem growth. Removing entries can destroy VMs/disks. Destroy requires separate approval. On failure inspect vCenter tasks and state before retrying; never blindly restore or edit state. For code rollback restore the previous reviewed module/root version and re-plan, not automatically apply.
 
-Verify in vCenter and inside the guest that the VM has the expected name,
-placement, NIC, static address, hostname, DNS, OS disk, and data disks. Verify
-VMware Tools reports the guest IP before relying on `vm_detected_ip_addresses`.
+## Lab acceptance
 
-## 6. Change and destroy policy
-
-Use a new reviewed plan for every change. Do not reduce an OS disk request below
-the disk's current capacity. Guest partition/filesystem growth belongs to
-Ansible. Run `terraform destroy` only when VM and disk removal is explicitly
-intended and separately approved.
-
-## 7. Disposable-lab acceptance
-
-Before a production use, test create, update, and destroy behavior in a disposable
-vCenter 7 and vCenter 8 lab. Include OS disk growth, named data disk removal,
-guest customization, local datastore placement, and CPU/Memory Hot Add where the
-guest OS and hardware support it.
+With separate authorization, verify create, update and destroy in disposable vCenter 7 and 8 environments, including OS disk growth, data disks, guest customization and compatible Hot Add. Verify trusted TLS and optionally approved bypass. The [developer guide](developer-guide.md) covers offline mocked checks.

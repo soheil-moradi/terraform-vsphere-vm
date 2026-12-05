@@ -13,7 +13,9 @@ cd modules/vsphere-vm
 terraform init -backend=false -input=false
 terraform test -no-color
 cd ../../
+terraform -chdir=examples/vcenter-7 init -backend=false -input=false -lockfile=readonly
 terraform -chdir=examples/vcenter-7 validate -no-color
+terraform -chdir=examples/vcenter-8 init -backend=false -input=false -lockfile=readonly
 terraform -chdir=examples/vcenter-8 validate -no-color
 ```
 

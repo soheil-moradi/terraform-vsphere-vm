@@ -10,8 +10,9 @@ with the same pinned versions after restoring registry access.
 
 - **Missing runtime credentials:** export `TF_VAR_vsphere_user`,
   `TF_VAR_vsphere_password`, and `TF_VAR_vsphere_server` for the Terraform process.
-- **TLS error:** trust the vCenter CA or set `SSL_CERT_FILE`; the resolver keeps
-  certificate verification enabled.
+- **TLS error:** trust the vCenter CA for both clients; Python also supports SSL_CERT_FILE. Verification defaults to enabled. If an authorized lab uses explicit bypass, check legacy tfvars overrides and confirm the private root forwards allow_unverified_ssl to the child. Do not disable verification merely to silence an unexplained certificate error.
+- **.env not loaded:** Terraform does not auto-source .env; use the subshell in [Quick Start](quick-start.md). Do not print passwords or enable tracing.
+- **Unreadable module directory:** check the private root's relative module source path against the actual checkout location.
 - **No network match:** check the exact display name and Datacenter scope.
 - **Ambiguous match:** rename the duplicate network objects so one exact name
   resolves safely.
