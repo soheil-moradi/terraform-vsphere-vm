@@ -124,9 +124,10 @@ resource "vsphere_virtual_machine" "this" {
   datastore_id     = data.vsphere_datastore.this[local.vm_placement_profile_names[each.key]].id
   host_system_id   = data.vsphere_host.this[local.vm_placement_profile_names[each.key]].id
 
-  # Preserve the guest OS identifier and SCSI controller type from the template.
+  # Preserve guest OS, SCSI controller and firmware settings from the template.
   guest_id  = data.vsphere_virtual_machine.template[each.key].guest_id
   scsi_type = data.vsphere_virtual_machine.template[each.key].scsi_type
+  firmware  = data.vsphere_virtual_machine.template[each.key].firmware
 
   # CPU: total vCPU count and the resolved topology policy.
   num_cpus             = each.value.cpu
