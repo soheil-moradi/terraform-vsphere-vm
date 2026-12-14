@@ -40,10 +40,10 @@ variable "infrastructure" {
       length(var.infrastructure.templates) > 0 &&
       alltrue([
         for os_key, template_name in var.infrastructure.templates :
-        contains(["ubuntu-2404", "debian-13"], os_key) && length(trimspace(template_name)) > 0
+        can(regex("^[a-z][a-z0-9_-]{0,39}$", os_key)) && try(length(trimspace(template_name)) > 0, false)
       ])
     )
-    error_message = "infrastructure must define a valid default_placement_profile, at least one placement profile with non-empty datacenter/cluster/host/datastore/port_group values, and at least one supported OS template mapping. Profile keys must use lowercase letters, digits, underscore, or hyphen. Network names are resolved automatically by exact name within the selected datacenter."
+    error_message = "infrastructure must define a valid default_placement_profile, at least one placement profile with non-empty datacenter/cluster/host/datastore/port_group values, and at least one valid OS template mapping. Profile keys must use lowercase letters, digits, underscore, or hyphen. Network names are resolved automatically by exact name within the selected datacenter."
   }
 }
 
@@ -319,9 +319,9 @@ variable "virtual_machines" {
   validation {
     condition = alltrue([
       for _, vm in var.virtual_machines :
-      contains(["ubuntu-2404", "debian-13"], vm.os) && contains(keys(var.infrastructure.templates), vm.os)
+      contains(keys(var.infrastructure.templates), vm.os)
     ])
-    error_message = "Each VM os must be ubuntu-2404 or debian-13, and that OS alias must exist in infrastructure.templates."
+    error_message = "Each VM OS alias must exist in infrastructure.templates."
   }
 
   validation {
