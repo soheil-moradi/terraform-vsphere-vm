@@ -138,8 +138,8 @@ variable "virtual_machines" {
     cores_per_socket = optional(number)
     # Allow vSphere to add vCPUs while the guest is powered on when the selected
     # virtual hardware and guest OS support CPU Hot Add. Changing this setting
-    # can itself require a VM reboot; it is intentionally disabled by default.
-    cpu_hot_add_enabled = optional(bool, false)
+    # can itself require a VM reboot; enabled by default, with per-VM opt-out.
+    cpu_hot_add_enabled = optional(bool, true)
     memory_mb           = optional(number, 2048)
     # Null means an explicit vSphere Memory Limit equal to memory_mb.
     # An override must be >= configured memory to avoid artificially throttling the guest.
@@ -147,7 +147,7 @@ variable "virtual_machines" {
     # Allow vSphere to add memory while the guest is powered on when the selected
     # virtual hardware and guest OS support Memory Hot Add. The configured
     # memory_limit_mb must cover the intended future memory ceiling.
-    memory_hot_add_enabled = optional(bool, false)
+    memory_hot_add_enabled = optional(bool, true)
 
     # OS disk: null inherits the source template size; a value may only be >= template size.
     os_disk_size_gb = optional(number)

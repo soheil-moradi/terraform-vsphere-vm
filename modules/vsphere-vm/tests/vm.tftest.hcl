@@ -940,17 +940,17 @@ run "rejects_memory_limit_below_configured_memory" {
   ]
 }
 
-run "disables_cpu_and_memory_hot_add_by_default" {
+run "enables_cpu_and_memory_hot_add_by_default" {
   command = plan
 
   assert {
-    condition     = vsphere_virtual_machine.this["app"].cpu_hot_add_enabled == false
-    error_message = "CPU Hot Add must remain disabled when cpu_hot_add_enabled is omitted."
+    condition     = vsphere_virtual_machine.this["app"].cpu_hot_add_enabled == true
+    error_message = "CPU Hot Add must be enabled when cpu_hot_add_enabled is omitted."
   }
 
   assert {
-    condition     = vsphere_virtual_machine.this["app"].memory_hot_add_enabled == false
-    error_message = "Memory Hot Add must remain disabled when memory_hot_add_enabled is omitted."
+    condition     = vsphere_virtual_machine.this["app"].memory_hot_add_enabled == true
+    error_message = "Memory Hot Add must be enabled when memory_hot_add_enabled is omitted."
   }
 }
 
@@ -960,12 +960,13 @@ run "enables_cpu_hot_add_independently" {
   variables {
     virtual_machines = {
       app = {
-        ip_address          = "192.0.2.10"
-        gateway             = "192.0.2.1"
-        dns_servers         = ["192.0.2.53"]
-        cpu                 = 4
-        memory_mb           = 4096
-        cpu_hot_add_enabled = true
+        ip_address             = "192.0.2.10"
+        gateway                = "192.0.2.1"
+        dns_servers            = ["192.0.2.53"]
+        cpu                    = 4
+        memory_mb              = 4096
+        cpu_hot_add_enabled    = true
+        memory_hot_add_enabled = false
       }
     }
   }
@@ -992,6 +993,7 @@ run "enables_memory_hot_add_independently" {
         dns_servers            = ["192.0.2.53"]
         cpu                    = 4
         memory_mb              = 4096
+        cpu_hot_add_enabled    = false
         memory_hot_add_enabled = true
       }
     }
@@ -1031,6 +1033,32 @@ run "enables_cpu_and_memory_hot_add_together" {
       vsphere_virtual_machine.this["app"].memory_hot_add_enabled == true
     )
     error_message = "Both Hot Add flags must reach the vSphere VM resource when enabled together."
+  }
+}
+
+run "disables_cpu_and_memory_hot_add_explicitly" {
+  command = plan
+
+  variables {
+    virtual_machines = {
+      app = {
+        ip_address             = "192.0.2.10"
+        gateway                = "192.0.2.1"
+        dns_servers            = ["192.0.2.53"]
+        cpu                    = 4
+        memory_mb              = 4096
+        cpu_hot_add_enabled    = false
+        memory_hot_add_enabled = false
+      }
+    }
+  }
+
+  assert {
+    condition = (
+      vsphere_virtual_machine.this["app"].cpu_hot_add_enabled == false &&
+      vsphere_virtual_machine.this["app"].memory_hot_add_enabled == false
+    )
+    error_message = "Both Hot Add flags must support explicit opt-out."
   }
 }
 

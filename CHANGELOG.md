@@ -1,5 +1,12 @@
 ## Unreleased
 
+### Breaking Changes
+
+- Enable CPU and Memory Hot Add by default for both vCenter 7 and vCenter 8 profiles.
+- Preserve independent per-VM opt-out controls.
+- Update automated regression tests, examples, and documentation.
+- Existing deployments may require VM reconfiguration or a reboot when adopting the new defaults.
+
 ### Phase 1 — Easier Terraform onboarding
 
 - Add private local `.env` connection templates for both vCenter profiles; preserve sensitive/ephemeral runtime credentials.

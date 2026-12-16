@@ -37,10 +37,10 @@ infrastructure.default_placement_profile must name a defined profile. infrastruc
 | dns_suffixes | [] | Optional search suffixes |
 | cpu | 2 | Integer 1–128 |
 | cores_per_socket | null | Manual positive divisor of cpu, or module policy |
-| cpu_hot_add_enabled | false | Requires guest/hardware compatibility |
+| cpu_hot_add_enabled | true | Requires guest/hardware compatibility |
 | memory_mb | 2048 | Integer at least 512 MB |
 | memory_limit_mb | null | Defaults to memory_mb; override >= memory_mb |
-| memory_hot_add_enabled | false | Requires guest/hardware compatibility |
+| memory_hot_add_enabled | true | Requires guest/hardware compatibility |
 | os_disk_size_gb | null | Inherit template; only grow |
 | data_disks | {} | Named map, stable SCSI unit |
 

@@ -24,8 +24,10 @@ virtual_machines = {
     # Compute sizing.
     cpu                    = 2
     memory_mb              = 4096
-    cpu_hot_add_enabled    = false
-    memory_hot_add_enabled = false
+    # Both Hot Add settings are enabled by default.
+    # Set either to false to disable it per VM.
+    # cpu_hot_add_enabled    = false
+    # memory_hot_add_enabled = false
     # Omit memory_limit_mb to explicitly set vSphere Memory Limit = memory_mb.
     # If Memory Hot Add is planned, set this to the intended future ceiling and
     # verify the selected guest OS/template supports the operation.

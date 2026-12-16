@@ -7,8 +7,9 @@ cpu_hot_add_enabled    = true
 memory_hot_add_enabled = true
 ```
 
-Both settings default to `false` so existing configurations keep their current
-behavior. CPU Hot Add allows vCPUs to be added while a VM is powered on when the
+Both settings default to `true` and can be independently disabled per VM by
+explicitly setting them to `false`. Existing deployments upgrading to these
+defaults may require VM reconfiguration or a reboot. CPU Hot Add allows vCPUs to be added while a VM is powered on when the
 selected virtual hardware and guest support it. Memory Hot Add allows memory to
 be added while the VM is powered on under the same conditions. Enabling either
 setting does not change `cpu` or `memory_mb`; those values remain the current
